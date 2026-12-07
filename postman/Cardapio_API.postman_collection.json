@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "name": "Cardápio API - Servidor HTTP com Socket",
+    "description": "Coleção Postman para testar os endpoints do exercício prático UNIPDS (Concurrency): GET /itens-cardapio, GET /itens-cardapio/total e POST /itens-cardapio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar todos os itens do cardápio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Resposta é um array JSON\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio"
+          ]
+        },
+        "description": "Lista todos os itens cadastrados no Database em memória."
+      },
+      "response": []
+    },
+    {
+      "name": "Quantidade total de itens do cardápio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Resposta contém o campo numérico total\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"total\");",
+              "    pm.expect(jsonData.total).to.be.a(\"number\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio/total",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio",
+            "total"
+          ]
+        },
+        "description": "Retorna a quantidade total de itens do cardápio."
+      },
+      "response": []
+    },
+    {
+      "name": "Adicionar item ao cardápio (completo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Item criado retorna id, nome e preco\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.expect(jsonData.nome).to.eql(\"X-Bacon Artesanal\");",
+              "    pm.expect(jsonData.preco).to.eql(32.9);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"X-Bacon Artesanal\",\n  \"descricao\": \"Hambúrguer 180g com bacon crocante e queijo cheddar\",\n  \"categoria\": \"LANCHES\",\n  \"preco\": 32.90\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio"
+          ]
+        },
+        "description": "Adiciona um novo item do cardápio com todos os campos."
+      },
+      "response": []
+    },
+    {
+      "name": "Adicionar item ao cardápio (campos mínimos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Categoria padrão é GERAL\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.categoria).to.eql(\"GERAL\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Café Expresso\",\n  \"preco\": 6.50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio"
+          ]
+        },
+        "description": "Adiciona um item enviando apenas os campos obrigatórios (nome e preco)."
+      },
+      "response": []
+    },
+    {
+      "name": "Adicionar item inválido (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Resposta contém mensagem de erro\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"erro\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"\",\n  \"preco\": -5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio"
+          ]
+        },
+        "description": "Valida o retorno 400 quando o payload JSON possui campos inválidos."
+      },
+      "response": []
+    },
+    {
+      "name": "Endpoint inexistente (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 404 Not Found\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/desconhecido",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "desconhecido"
+          ]
+        },
+        "description": "Valida o retorno 404 para rotas desconhecidas."
+      },
+      "response": []
+    },
+    {
+      "name": "Método não permitido (405 Method Not Allowed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 405 Method Not Allowed\", function () {",
+              "    pm.response.to.have.status(405);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio"
+          ]
+        },
+        "description": "Valida o retorno 405 ao usar um método HTTP não suportado no endpoint."
+      },
+      "response": []
+    }
+  ]
+}

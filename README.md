@@ -56,3 +56,8 @@ curl -i -X POST http://localhost:8080/itens-cardapio \
   -H "Content-Type: application/json" \
   -d '{"nome":"Café Expresso","preco":6.50}'
 ```
+
+## Testando com Postman
+
+Importe o arquivo `postman/Cardapio_API.postman_collection.json` no Postman (**Import** > selecione o arquivo JSON). A coleção já inclui a variável `baseUrl` (`http://localhost:8080`) e scripts de teste automáticos para todos os endpoints e cenários de erro (`200`, `201`, `400`, `404` e `405`).
+
