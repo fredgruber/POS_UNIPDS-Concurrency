@@ -45,6 +45,45 @@ public final class JsonUtil {
         return "{\"erro\":" + quote(mensagem == null ? "Erro inesperado" : mensagem) + "}";
     }
 
+    public static String itemApagadoToJson(ItemCardapio item) {
+        return "{\"mensagem\":\"Item apagado com sucesso.\",\"item\":" + toJson(item) + "}";
+    }
+
+    public static Long parseId(String json) {
+        if (json == null || json.isBlank()) {
+            throw new IllegalArgumentException("Corpo JSON vazio ou ausente.");
+        }
+
+        Map<String, Object> fields = new JsonObjectParser(json).parseObject();
+        Object idObj = fields.get("id");
+
+        return switch (idObj) {
+            case BigDecimal bd -> {
+                try {
+                    long id = bd.longValueExact();
+                    if (id <= 0) {
+                        throw new IllegalArgumentException("O campo 'id' deve ser um número inteiro positivo.");
+                    }
+                    yield id;
+                } catch (ArithmeticException e) {
+                    throw new IllegalArgumentException("O campo 'id' deve ser um número inteiro válido.");
+                }
+            }
+            case String s -> {
+                try {
+                    long id = Long.parseLong(s.trim());
+                    if (id <= 0) {
+                        throw new IllegalArgumentException("O campo 'id' deve ser um número inteiro positivo.");
+                    }
+                    yield id;
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("O campo 'id' deve ser um número inteiro válido.");
+                }
+            }
+            case null, default -> throw new IllegalArgumentException("O campo 'id' é obrigatório e deve ser numérico.");
+        };
+    }
+
     public static ItemCardapio parseItemCardapio(String json) {
         if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("Corpo JSON vazio ou ausente.");

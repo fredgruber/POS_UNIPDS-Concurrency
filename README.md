@@ -7,6 +7,7 @@ Exercício prático da pós-graduação **UNIPDS (Concurrency)**: implementaçã
 - `GET /itens-cardapio` — Lista todos os itens do cardápio em JSON.
 - `GET /itens-cardapio/total` — Retorna a quantidade total de itens do cardápio (`{"total": N}`).
 - `POST /itens-cardapio` — Adiciona um novo item ao cardápio a partir de um JSON no corpo da requisição.
+- `POST /itens-cardapio/apagar` — Apaga um item do cardápio informando o `id` em JSON (`{"id": 1}`).
 
 ## Estrutura do Projeto
 
@@ -55,6 +56,14 @@ Também é possível enviar apenas os campos obrigatórios (`nome` e `preco`):
 curl -i -X POST http://localhost:8080/itens-cardapio \
   -H "Content-Type: application/json" \
   -d '{"nome":"Café Expresso","preco":6.50}'
+```
+
+### 4. Apagar um item do cardápio
+
+```bash
+curl -i -X POST http://localhost:8080/itens-cardapio/apagar \
+  -H "Content-Type: application/json" \
+  -d '{"id":1}'
 ```
 
 ## Testando com Postman

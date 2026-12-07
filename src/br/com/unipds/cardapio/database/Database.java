@@ -75,4 +75,11 @@ public class Database {
         }
         return Optional.ofNullable(itens.get(id));
     }
+
+    public Optional<ItemCardapio> removerPorId(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(itens.remove(id));
+    }
 }

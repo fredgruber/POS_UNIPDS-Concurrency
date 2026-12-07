@@ -45,6 +45,7 @@ public class HttpServerSocket {
             System.out.println("  GET  http://localhost:" + port + "/itens-cardapio");
             System.out.println("  GET  http://localhost:" + port + "/itens-cardapio/total");
             System.out.println("  POST http://localhost:" + port + "/itens-cardapio");
+            System.out.println("  POST http://localhost:" + port + "/itens-cardapio/apagar");
 
             while (running) {
                 try {
@@ -123,6 +124,17 @@ public class HttpServerSocket {
                 }
                 yield new HttpResponse(405, "Method Not Allowed",
                         JsonUtil.erroToJson("Método não permitido para " + path + ". Use GET."));
+            }
+            case "/itens-cardapio/apagar" -> {
+                if ("POST".equals(method)) {
+                    Long id = JsonUtil.parseId(request.body());
+                    yield database.removerPorId(id)
+                            .map(removido -> new HttpResponse(200, "OK", JsonUtil.itemApagadoToJson(removido)))
+                            .orElseGet(() -> new HttpResponse(404, "Not Found",
+                                    JsonUtil.erroToJson("Item não encontrado para o id: " + id)));
+                }
+                yield new HttpResponse(405, "Method Not Allowed",
+                        JsonUtil.erroToJson("Método não permitido para " + path + ". Use POST."));
             }
             default -> new HttpResponse(404, "Not Found",
                     JsonUtil.erroToJson("Endpoint não encontrado: " + method + " " + path));
