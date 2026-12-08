@@ -46,6 +46,7 @@ public class HttpServerSocket {
             System.out.println("  GET  http://localhost:" + port + "/itens-cardapio/total");
             System.out.println("  POST http://localhost:" + port + "/itens-cardapio");
             System.out.println("  POST http://localhost:" + port + "/itens-cardapio/apagar");
+            System.out.println("  POST http://localhost:" + port + "/itens-cardapio/alterar-preco");
 
             while (running) {
                 try {
@@ -132,6 +133,17 @@ public class HttpServerSocket {
                             .map(removido -> new HttpResponse(200, "OK", JsonUtil.itemApagadoToJson(removido)))
                             .orElseGet(() -> new HttpResponse(404, "Not Found",
                                     JsonUtil.erroToJson("Item não encontrado para o id: " + id)));
+                }
+                yield new HttpResponse(405, "Method Not Allowed",
+                        JsonUtil.erroToJson("Método não permitido para " + path + ". Use POST."));
+            }
+            case "/itens-cardapio/alterar-preco" -> {
+                if ("POST".equals(method)) {
+                    JsonUtil.AlteracaoPreco alteracao = JsonUtil.parseAlteracaoPreco(request.body());
+                    yield database.alterarPreco(alteracao.id(), alteracao.preco())
+                            .map(atualizado -> new HttpResponse(200, "OK", JsonUtil.itemPrecoAlteradoToJson(atualizado)))
+                            .orElseGet(() -> new HttpResponse(404, "Not Found",
+                                    JsonUtil.erroToJson("Item não encontrado para o id: " + alteracao.id())));
                 }
                 yield new HttpResponse(405, "Method Not Allowed",
                         JsonUtil.erroToJson("Método não permitido para " + path + ". Use POST."));

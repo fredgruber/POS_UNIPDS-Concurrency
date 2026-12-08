@@ -82,4 +82,21 @@ public class Database {
         }
         return Optional.ofNullable(itens.remove(id));
     }
+
+    public Optional<ItemCardapio> alterarPreco(Long id, BigDecimal novoPreco) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        if (novoPreco == null || novoPreco.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("O campo 'preco' deve ser um valor numérico não negativo.");
+        }
+        ItemCardapio atualizado = itens.computeIfPresent(id, (key, atual) -> new ItemCardapio(
+                atual.id(),
+                atual.nome(),
+                atual.descricao(),
+                atual.categoria(),
+                novoPreco
+        ));
+        return Optional.ofNullable(atualizado);
+    }
 }

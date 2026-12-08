@@ -409,6 +409,113 @@
         "description": "Valida o retorno 404 ao tentar apagar um item cujo id não existe."
       },
       "response": []
+    },
+    {
+      "name": "Alterar preço de um item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Retorna confirmação com o novo preço\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"mensagem\");",
+              "    pm.expect(jsonData).to.have.property(\"item\");",
+              "    pm.expect(jsonData.item.id).to.eql(2);",
+              "    pm.expect(jsonData.item.preco).to.eql(15.9);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 2,\n  \"preco\": 15.90\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio/alterar-preco",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio",
+            "alterar-preco"
+          ]
+        },
+        "description": "Atualiza o preço de um item existente informando id e preco no JSON."
+      },
+      "response": []
+    },
+    {
+      "name": "Alterar preço de item inexistente (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 404 Not Found\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Resposta contém mensagem de erro\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"erro\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 999,\n  \"preco\": 10.00\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/itens-cardapio/alterar-preco",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "itens-cardapio",
+            "alterar-preco"
+          ]
+        },
+        "description": "Valida o retorno 404 ao tentar alterar o preço de um item cujo id não existe."
+      },
+      "response": []
     }
   ]
 }

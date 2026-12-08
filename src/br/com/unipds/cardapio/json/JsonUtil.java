@@ -49,14 +49,61 @@ public final class JsonUtil {
         return "{\"mensagem\":\"Item apagado com sucesso.\",\"item\":" + toJson(item) + "}";
     }
 
+    public static String itemPrecoAlteradoToJson(ItemCardapio item) {
+        return "{\"mensagem\":\"Preço atualizado com sucesso.\",\"item\":" + toJson(item) + "}";
+    }
+
+    public record AlteracaoPreco(Long id, BigDecimal preco) {
+    }
+
     public static Long parseId(String json) {
+        Map<String, Object> fields = parseJsonObject(json);
+        return extractId(fields.get("id"));
+    }
+
+    public static AlteracaoPreco parseAlteracaoPreco(String json) {
+        Map<String, Object> fields = parseJsonObject(json);
+        Long id = extractId(fields.get("id"));
+        BigDecimal preco = extractPreco(fields.get("preco"));
+        if (preco.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("O campo 'preco' deve ser um valor numérico não negativo.");
+        }
+        return new AlteracaoPreco(id, preco);
+    }
+
+    public static ItemCardapio parseItemCardapio(String json) {
+        Map<String, Object> fields = parseJsonObject(json);
+
+        Object nomeObj = fields.get("nome");
+        if (!(nomeObj instanceof String nome) || nome.isBlank()) {
+            throw new IllegalArgumentException("O campo 'nome' é obrigatório e deve ser uma string.");
+        }
+
+        String descricao = switch (fields.get("descricao")) {
+            case null -> "";
+            case String s -> s;
+            default -> throw new IllegalArgumentException("O campo 'descricao' deve ser uma string.");
+        };
+
+        String categoria = switch (fields.get("categoria")) {
+            case null -> "GERAL";
+            case String s -> s;
+            default -> throw new IllegalArgumentException("O campo 'categoria' deve ser uma string.");
+        };
+
+        BigDecimal preco = extractPreco(fields.get("preco"));
+
+        return new ItemCardapio(null, nome, descricao, categoria, preco);
+    }
+
+    private static Map<String, Object> parseJsonObject(String json) {
         if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("Corpo JSON vazio ou ausente.");
         }
+        return new JsonObjectParser(json).parseObject();
+    }
 
-        Map<String, Object> fields = new JsonObjectParser(json).parseObject();
-        Object idObj = fields.get("id");
-
+    private static Long extractId(Object idObj) {
         return switch (idObj) {
             case BigDecimal bd -> {
                 try {
@@ -84,31 +131,8 @@ public final class JsonUtil {
         };
     }
 
-    public static ItemCardapio parseItemCardapio(String json) {
-        if (json == null || json.isBlank()) {
-            throw new IllegalArgumentException("Corpo JSON vazio ou ausente.");
-        }
-
-        Map<String, Object> fields = new JsonObjectParser(json).parseObject();
-
-        Object nomeObj = fields.get("nome");
-        if (!(nomeObj instanceof String nome) || nome.isBlank()) {
-            throw new IllegalArgumentException("O campo 'nome' é obrigatório e deve ser uma string.");
-        }
-
-        String descricao = switch (fields.get("descricao")) {
-            case null -> "";
-            case String s -> s;
-            default -> throw new IllegalArgumentException("O campo 'descricao' deve ser uma string.");
-        };
-
-        String categoria = switch (fields.get("categoria")) {
-            case null -> "GERAL";
-            case String s -> s;
-            default -> throw new IllegalArgumentException("O campo 'categoria' deve ser uma string.");
-        };
-
-        BigDecimal preco = switch (fields.get("preco")) {
+    private static BigDecimal extractPreco(Object precoObj) {
+        return switch (precoObj) {
             case BigDecimal bd -> bd;
             case String s -> {
                 try {
@@ -119,8 +143,6 @@ public final class JsonUtil {
             }
             case null, default -> throw new IllegalArgumentException("O campo 'preco' é obrigatório e deve ser numérico.");
         };
-
-        return new ItemCardapio(null, nome, descricao, categoria, preco);
     }
 
     private static String quote(String value) {
