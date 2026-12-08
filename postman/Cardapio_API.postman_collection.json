@@ -434,7 +434,7 @@
         }
       ],
       "request": {
-        "method": "POST",
+        "method": "PATCH",
         "header": [
           {
             "key": "Content-Type",
@@ -486,7 +486,7 @@
         }
       ],
       "request": {
-        "method": "POST",
+        "method": "PATCH",
         "header": [
           {
             "key": "Content-Type",

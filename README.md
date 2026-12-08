@@ -8,7 +8,7 @@ Exercício prático da pós-graduação **UNIPDS (Concurrency)**: implementaçã
 - `GET /itens-cardapio/total` — Retorna a quantidade total de itens do cardápio (`{"total": N}`).
 - `POST /itens-cardapio` — Adiciona um novo item ao cardápio a partir de um JSON no corpo da requisição.
 - `POST /itens-cardapio/apagar` — Apaga um item do cardápio informando o `id` em JSON (`{"id": 1}`).
-- `POST /itens-cardapio/alterar-preco` — Altera o preço de um item do cardápio informando `id` e `preco` em JSON (`{"id": 2, "preco": 15.90}`).
+- `PATCH /itens-cardapio/alterar-preco` — Altera o preço de um item do cardápio informando `id` e `preco` em JSON (`{"id": 2, "preco": 15.90}`).
 
 ## Estrutura do Projeto
 
@@ -70,7 +70,7 @@ curl -i -X POST http://localhost:8080/itens-cardapio/apagar \
 ### 5. Alterar o preço de um item do cardápio
 
 ```bash
-curl -i -X POST http://localhost:8080/itens-cardapio/alterar-preco \
+curl -i -X PATCH http://localhost:8080/itens-cardapio/alterar-preco \
   -H "Content-Type: application/json" \
   -d '{"id":2,"preco":15.90}'
 ```
