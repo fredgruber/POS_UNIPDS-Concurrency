@@ -42,11 +42,11 @@ public class HttpServerSocket {
 
             System.out.println("Servidor HTTP com Socket iniciado na porta " + port);
             System.out.println("Endpoints disponíveis:");
-            System.out.println("  GET  http://localhost:" + port + "/itens-cardapio");
-            System.out.println("  GET  http://localhost:" + port + "/itens-cardapio/total");
-            System.out.println("  POST  http://localhost:" + port + "/itens-cardapio");
-            System.out.println("  POST  http://localhost:" + port + "/itens-cardapio/apagar");
-            System.out.println("  PATCH http://localhost:" + port + "/itens-cardapio/alterar-preco");
+            System.out.println("  GET    http://localhost:" + port + "/itens-cardapio");
+            System.out.println("  GET    http://localhost:" + port + "/itens-cardapio/total");
+            System.out.println("  POST   http://localhost:" + port + "/itens-cardapio");
+            System.out.println("  DELETE http://localhost:" + port + "/itens-cardapio/apagar");
+            System.out.println("  PATCH  http://localhost:" + port + "/itens-cardapio/alterar-preco");
 
             while (running) {
                 try {
@@ -127,7 +127,7 @@ public class HttpServerSocket {
                         JsonUtil.erroToJson("Método não permitido para " + path + ". Use GET."));
             }
             case "/itens-cardapio/apagar" -> {
-                if ("POST".equals(method)) {
+                if ("DELETE".equals(method)) {
                     Long id = JsonUtil.parseId(request.body());
                     yield database.removerPorId(id)
                             .map(removido -> new HttpResponse(200, "OK", JsonUtil.itemApagadoToJson(removido)))
@@ -135,7 +135,7 @@ public class HttpServerSocket {
                                     JsonUtil.erroToJson("Item não encontrado para o id: " + id)));
                 }
                 yield new HttpResponse(405, "Method Not Allowed",
-                        JsonUtil.erroToJson("Método não permitido para " + path + ". Use POST."));
+                        JsonUtil.erroToJson("Método não permitido para " + path + ". Use DELETE."));
             }
             case "/itens-cardapio/alterar-preco" -> {
                 if ("PATCH".equals(method)) {
